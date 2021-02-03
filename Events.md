@@ -55,6 +55,7 @@ AbstractDungeon.player.masterDeck.removeCard(this.offeredCard);`
 `CardGroup.getGroupWithoutBottledCards(AbstractDungeon.player.masterDeck.getPurgeableCards())`
 Under normal circumstances, the card needs to be purgeable (not the [Necronomicurse](https://slay-the-spire.fandom.com/wiki/Necronomicurse), [Curse of the Bell](https://slay-the-spire.fandom.com/wiki/Curse_of_the_Bell), or [Ascender's Bane](https://slay-the-spire.fandom.com/wiki/Ascender%27s_Bane) )
 and should not be a bottled card.
+This all applies to Upgrade and Transforms as well.
 
 ## Upgrade
 `AbstractCard.Upgrade()`
@@ -72,15 +73,40 @@ Does the player have a card that can be upgraded?
 `AbstractDungeon.topLevelEffects.add(new UpgradeShineEffect(Settings.WIDTH / 2.0F, Settings.HEIGHT / 2.0F));`
 `CardCrawlGame.sound.play("CARD_EXHAUST");`
 
+## Transform
+`AbstractDungeon.player.masterDeck.removeCard(card);
+AbstractDungeon.transformCard(card, false, AbstractDungeon.miscRng);`
+### Showing it
+You can get the new transformed card using `AbstractCard newCard = AbstractDungeon.getTransformedCard();`
+
+## Duplicate
+`AbstractCard c = chosenCard.makeStatEquivalentCopy();
+c.inBottleFlame = false;
+c.inBottleLightning = false;
+c.inBottleTornado = false;`
+
 
 #Relic
 ##Obtaining
 `AbstractDungeon.getCurrRoom().spawnRelicAndObtain((Settings.WIDTH / 2), (Settings.HEIGHT / 2), (AbstractRelic)new WarpedTongs());`
+## Random Relic the player has
+`ArrayList<AbstractRelic> relics = new ArrayList<>();
+relics.addAll(AbstractDungeon.player.relics);
+Collections.shuffle(relics, new Random(AbstractDungeon.miscRng.randomLong()));
+RandomRelic = relics.get(0);`
+
+#Potions
+`AbstractDungeon.getCurrRoom()).rewards.add(new RewardItem(PotionHelper.getRandomPotion());
+AbstractDungeon.combatRewardScreen.open();`
 
 # HP
-## Healing
-`AbstractDungeon.player.heal(amount);`
+`AbstractDungeon.player.heal(amount);
+AbstractDungeon.player.damage(new DamageInfo(null, damage));`
 ## Max HP
-### Increase
 `AbstractDungeon.player.increaseMaxHp(amount, false);`
 
+# Gold
+`AbstractDungeon.player.gainGold( amount );
+AbstractDungeon.player.loseGold( amount );`
+## Effects
+`AbstractDungeon.effectList.add(new RainingGoldEffect(goldAmount));`
