@@ -1,9 +1,59 @@
+# buttonEffect( int i)
+## enum CUR_SCREEN 
+Most of the events in the game use an integer to manage which screen of the event is active.  It is easier to read and debug your own code if you use a custom enumerator that displays the name of the screen's content.  This may be how the events were originally written, but the compiled code got crunched into integers.
+`private enum CUR_SCREEN {INTRO, COMPLETE;}`
+## Switch Switch Statement
+This function is handled using nested switch statements.  The outer switch statement is dependent on the current screen of the event, with the inner switch statement being determined by the button number passed into the event.
+## Moving On
+`imageEventText.updateBodyText(DESCRIPTIONS[1]);
+this.screenNum = 2;
+this.imageEventText.updateDialogOption(0, OPTIONS[2]);`
+
+Clear remaining options can be after the screen options.
+`this.imageEventText.clearRemainingOptions();`
+
+## OpenMap
+`openMap();`
+
 # Image Event Text
 ## Tooltips
 This is the Accursed Blacksmith's event to show the relic and curse for the second option.
 `this.imageEventText.setDialogOption(OPTIONS[1], CardLibrary.getCopy("Pain"), (AbstractRelic)new WarpedTongs());`
+
+# Update
+The update function is used heavily.  The most common case uses a boolean set in the `ButtonPress` function.
+## Picking a card from a grid.
+`pickCard` is the boolean that was set to true.
+
+`if (this.pickCard && 
+!AbstractDungeon.isScreenUp && 
+!AbstractDungeon.gridSelectScreen.selectedCards.isEmpty() )`
+
+You can then get the selected card with 
+`AbstractCard c = AbstractDungeon.gridSelectScreen.selectedCards.get(0);`
+
+Make sure to clear the grid when you're done.
+`AbstractDungeon.gridSelectScreen.selectedCards.clear()`
+
+
 # Cards
 ## Upgrade
+`AbstractCard.Upgrade()`
 ### Construction
 Does the player have a card that can be upgraded?
+
 `AbstractDungeon.player.masterDeck.hasUpgradableCards().booleanValue()`
+
+### Constructing the grid
+`AbstractDungeon.gridSelectScreen.open(AbstractDungeon.player.masterDeck.getUpgradableCards(), 1, OPTIONS[3], true, false, false, false);`
+
+### Effects
+`AbstractDungeon.effectsQueue.add(new ShowCardBrieflyEffect(card.makeStatEquivalentCopy()));`
+`AbstractDungeon.effectList.add(new ShowCardAndObtainEffect((AbstractCard)pain, (Settings.WIDTH / 2), (Settings.HEIGHT / 2)));`
+`AbstractDungeon.topLevelEffects.add(new UpgradeShineEffect(Settings.WIDTH / 2.0F, Settings.HEIGHT / 2.0F));`
+
+
+#Relic
+##Obtaining
+`AbstractDungeon.getCurrRoom().spawnRelicAndObtain((Settings.WIDTH / 2), (Settings.HEIGHT / 2), (AbstractRelic)new WarpedTongs());`
+
