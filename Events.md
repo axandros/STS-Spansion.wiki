@@ -1,4 +1,4 @@
-# buttonEffect( int i)
+# buttonEffect( int i )
 ## enum CUR_SCREEN 
 Most of the events in the game use an integer to manage which screen of the event is active.  It is easier to read and debug your own code if you use a custom enumerator that displays the name of the screen's content.  This may be how the events were originally written, but the compiled code got crunched into integers.
 `private enum CUR_SCREEN {INTRO, COMPLETE;}`
@@ -20,9 +20,9 @@ Clear remaining options can be after the screen options.
 This is the Accursed Blacksmith's event to show the relic and curse for the second option.
 `this.imageEventText.setDialogOption(OPTIONS[1], CardLibrary.getCopy("Pain"), (AbstractRelic)new WarpedTongs());`
 
-# Update
-The update function is used heavily.  The most common case uses a boolean set in the `ButtonPress` function.
-## Picking a card from a grid.
+# Grid Selection
+`AbstractDungeon.gridSelectScreen.open(CardGroup, 1, OPTIONS[3], false, false, false, true);`
+## Update
 `pickCard` is the boolean that was set to true.
 
 `if (this.pickCard && 
@@ -32,11 +32,25 @@ The update function is used heavily.  The most common case uses a boolean set in
 You can then get the selected card with 
 `AbstractCard c = AbstractDungeon.gridSelectScreen.selectedCards.get(0);`
 
+Alternatively, remove will remove it from the grid pool.
+`AbstractCard c = AbstractDungeon.gridSelectScreen.selectedCards.remove(0);`
+
 Make sure to clear the grid when you're done.
 `AbstractDungeon.gridSelectScreen.selectedCards.clear()`
 
+# EnterRoom
+the `onEnterRoom()` function is usually used to play a sound effect to add atmosphere.
 
+***
 # Cards
+## Removal
+`AbstractDungeon.topLevelEffects.add(new PurgeCardEffect(this.offeredCard, (Settings.WIDTH / 2), (Settings.HEIGHT / 2)));
+AbstractDungeon.player.masterDeck.removeCard(this.offeredCard);`
+### Getting Removable Cards
+`CardGroup.getGroupWithoutBottledCards(AbstractDungeon.player.masterDeck.getPurgeableCards())`
+Under normal circumstances, the card needs to be purgeable (not the [Necronomicurse](https://slay-the-spire.fandom.com/wiki/Necronomicurse), [Curse of the Bell](https://slay-the-spire.fandom.com/wiki/Curse_of_the_Bell), or [Ascender's Bane](https://slay-the-spire.fandom.com/wiki/Ascender%27s_Bane) )
+and should not be a bottled card.
+
 ## Upgrade
 `AbstractCard.Upgrade()`
 ### Construction
@@ -56,4 +70,11 @@ Does the player have a card that can be upgraded?
 #Relic
 ##Obtaining
 `AbstractDungeon.getCurrRoom().spawnRelicAndObtain((Settings.WIDTH / 2), (Settings.HEIGHT / 2), (AbstractRelic)new WarpedTongs());`
+
+# HP
+## Healing
+`AbstractDungeon.player.heal(amount);`
+## Max HP
+### Increase
+`AbstractDungeon.player.increaseMaxHp(amount, false);`
 
