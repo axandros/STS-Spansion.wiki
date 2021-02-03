@@ -1,6 +1,6 @@
 # buttonEffect( int i )
 ## enum CUR_SCREEN 
-Most of the events in the game use an integer to manage which screen of the event is active.  It is easier to read and debug your own code if you use a custom enumerator that displays the name of the screen's content.  This may be how the events were originally written, but the compiled code got crunched into integers.
+Most of the events in the game use an integer to manage which screen of the event is active.  It is easier to read and debug your own code if you use a custom enumerator that displays the name of the screen's content.  -This may be how the events were originally written, but the compiled code got crunched into integers.- Both ints and enums are in the code.
 `private enum CUR_SCREEN {INTRO, COMPLETE;}`
 ## Switch Switch Statement
 This function is handled using nested switch statements.  The outer switch statement is dependent on the current screen of the event, with the inner switch statement being determined by the button number passed into the event.
@@ -39,7 +39,12 @@ Make sure to clear the grid when you're done.
 `AbstractDungeon.gridSelectScreen.selectedCards.clear()`
 
 # EnterRoom
-the `onEnterRoom()` function is usually used to play a sound effect to add atmosphere.
+The `onEnterRoom()` function is usually used to play a sound effect to add atmosphere.
+
+# Ascension Changes
+In the constructor, you can do a check for the ascension level and make balance changes.
+`AbstractDungeon.ascensionLevel >= 15` 
+
 
 ***
 # Cards
@@ -65,6 +70,7 @@ Does the player have a card that can be upgraded?
 `AbstractDungeon.effectsQueue.add(new ShowCardBrieflyEffect(card.makeStatEquivalentCopy()));`
 `AbstractDungeon.effectList.add(new ShowCardAndObtainEffect((AbstractCard)pain, (Settings.WIDTH / 2), (Settings.HEIGHT / 2)));`
 `AbstractDungeon.topLevelEffects.add(new UpgradeShineEffect(Settings.WIDTH / 2.0F, Settings.HEIGHT / 2.0F));`
+`CardCrawlGame.sound.play("CARD_EXHAUST");`
 
 
 #Relic
