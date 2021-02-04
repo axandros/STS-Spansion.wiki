@@ -45,9 +45,38 @@ The `onEnterRoom()` function is usually used to play a sound effect to add atmos
 In the constructor, you can do a check for the ascension level and make balance changes.
 `AbstractDungeon.ascensionLevel >= 15` 
 
+# Misc Effects
+`CardCrawlGame.screenShake.shake(ScreenShake.ShakeIntensity.HIGH, ScreenShake.ShakeDur.SHORT, false);`
+`CardCrawlGame.music.playTempBgmInstantly("MINDBLOOM", true);`
+
+# Blocking an option
+`this.imageEventText.setDialogOption(OPTIONS[0], !AbstractDungeon.player.hasRelic("Golden Idol"), (AbstractRelic)new BloodyIdol());
+} else {
+this.imageEventText.setDialogOption(OPTIONS[1], 
+!AbstractDungeon.player.hasRelic("Golden Idol"), (AbstractRelic)new BloodyIdol());`
+
+# Going to the boss
+`MapRoomNode node;
+node = new MapRoomNode(-1, 15);
+node.room = (AbstractRoom)new MonsterRoomBoss();
+AbstractDungeon.nextRoom = node;
+AbstractDungeon.pathX.add(Integer.valueOf(1));
+AbstractDungeon.pathY.add(Integer.valueOf(15));`
+
 
 ***
 # Cards
+## CardGroup
+To get a shuffled copy of the player's deck:
+`ArrayList<AbstractCard> list = new ArrayList<>;
+for (AbstractCard c : AbstractDungeon.player.masterDeck.group) {
+list.add(c);
+} 
+Collections.shuffle(list, new Random(AbstractDungeon.miscRng.randomLong()));`
+
+
+
+
 ## Removal
 `AbstractDungeon.topLevelEffects.add(new PurgeCardEffect(this.offeredCard, (Settings.WIDTH / 2), (Settings.HEIGHT / 2)));
 AbstractDungeon.player.masterDeck.removeCard(this.offeredCard);`
@@ -56,6 +85,7 @@ AbstractDungeon.player.masterDeck.removeCard(this.offeredCard);`
 Under normal circumstances, the card needs to be purgeable (not the [Necronomicurse](https://slay-the-spire.fandom.com/wiki/Necronomicurse), [Curse of the Bell](https://slay-the-spire.fandom.com/wiki/Curse_of_the_Bell), or [Ascender's Bane](https://slay-the-spire.fandom.com/wiki/Ascender%27s_Bane) )
 and should not be a bottled card.
 This all applies to Upgrade and Transforms as well.
+
 
 ## Upgrade
 `AbstractCard.Upgrade()`
@@ -85,6 +115,12 @@ c.inBottleFlame = false;
 c.inBottleLightning = false;
 c.inBottleTornado = false;`
 
+## A Note for Yourself
+`CardLibrary.getCard(CardCrawlGame.playerPref.getString("NOTE_CARD", "Iron Wave"));`
+`CardCrawlGame.playerPref.getInteger("NOTE_UPGRADE", 0)`
+It looks like playerPref.get... takes in the key value and a default to return if the key is null, invalid, or missing.
+
+***
 
 #Relic
 ##Obtaining
@@ -96,17 +132,42 @@ Collections.shuffle(relics, new Random(AbstractDungeon.miscRng.randomLong()));
 RandomRelic = relics.get(0);`
 
 #Potions
-`AbstractDungeon.getCurrRoom()).rewards.add(new RewardItem(PotionHelper.getRandomPotion());
+## Random Potion
+To get a random potion to give to the player:
+`AbstractPotion randomPotion = PotionHelper.getRandomPotion();`
+
+To get a random potion from the player's inventory:
+`AbstractPotion playersPotion = AbstractDungeon.player.getRandomPotion();`
+
+AbstractDungeon.getCurrRoom()).rewards.add(new RewardItem(potion);
 AbstractDungeon.combatRewardScreen.open();`
+
+## Rmove Potion
+`AbstractDungeon.player.removePotion( potionToRemove );`
+You will need to make sure the potion is from the player's inventory.
 
 # HP
 `AbstractDungeon.player.heal(amount);
 AbstractDungeon.player.damage(new DamageInfo(null, damage));`
 ## Max HP
 `AbstractDungeon.player.increaseMaxHp(amount, false);`
+`AbstractDungeon.player.decreaseMaxHealth(amount);`
 
 # Gold
 `AbstractDungeon.player.gainGold( amount );
 AbstractDungeon.player.loseGold( amount );`
 ## Effects
 `AbstractDungeon.effectList.add(new RainingGoldEffect(goldAmount));`
+
+***
+# Fights
+`(AbstractDungeon.getCurrRoom()).monsters = MonsterHelper.getEncounter("Gremlin Nob");`
+
+`(AbstractDungeon.getCurrRoom()).eliteTrigger = true;`
+
+## From Image
+this.screen = CurScreen.POST_COMBAT;
+`(AbstractDungeon.getCurrRoom()).monsters = MonsterHelper.getEncounter("Colosseum Slavers");
+(AbstractDungeon.getCurrRoom()).rewards.clear();
+(AbstractDungeon.getCurrRoom()).rewardAllowed = false;
+enterCombatFromImage();`
